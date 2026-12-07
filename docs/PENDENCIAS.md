@@ -103,19 +103,28 @@ Tudo fica no `config.php` privado do servidor (modelo em `public_html/includes/c
 | Remetente dos avisos | Os avisos vão para `arsiluminacao@gmail.com` (fixo em `includes/site.php`) | `mail_from` |
 | Google Analytics 4 | Medir visitas e conversões (download, formulários, WhatsApp) | `ga4_id` |
 | Usuário e senha da exportação | Baixar os contatos em `/admin/leads.php` | `admin_user`, `admin_pass_hash` |
-| Token do Instagram | Feed dinâmico das 3 últimas publicações | `instagram_token` |
+| Token do Instagram | Atualizar sozinho as 3 últimas publicações (todo dia) | `instagram_token` + Cron Job |
 | URL do domínio final | SEO, Open Graph, sitemap | `site_url` |
 | Acesso FTP da Host4 | Publicação automática pelo GitHub | segredos `FTP_*` no GitHub |
 
-### Instagram: como obter e renovar o token
+### Instagram: últimas 3 publicações atualizadas todo dia
 
+O site já está pronto para trocar sozinho as 3 publicações da Home. Ordem usada:
+1. **Instagram API** (automático): com o token no `config.php`, o site busca as últimas publicações **uma vez por dia** e **renova o token sozinho** a cada 7 dias (o token vale 60 dias; o renovado fica em `private/cache/instagram-token.json`).
+2. **Links colados no painel** `/admin/instagram.php` (manual, sem token): cole os links das 3 publicações e a Home muda na hora.
+3. **Lista fixa** `ARS_INSTAGRAM_FALLBACK` em `includes/site.php`.
+
+**Para ativar o automático (uma vez só):**
 1. A conta `@ars.iluminacao` precisa ser **profissional** (Empresa ou Criador).
 2. Em developers.facebook.com, crie um app do tipo *Empresa* e adicione o produto **Instagram → API com login do Instagram**.
-3. Adicione a conta como testadora ou gere o token pelo painel, com a permissão `instagram_business_basic`.
-4. Troque o token curto por um de **longa duração** (60 dias) e coloque-o em `instagram_token` no `config.php`.
-5. Renove antes de vencer, com `GET https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=TOKEN`. O ideal é automatizar com uma tarefa agendada mensal.
+3. Adicione a conta e gere o token com a permissão `instagram_business_basic`; troque-o por um de **longa duração** (60 dias).
+4. Coloque o token em `instagram_token` no `config.php` do servidor. Não precisa mexer de novo: o site renova.
+5. No cPanel → **Cron Jobs**, crie a tarefa diária (ex.: 6h), trocando `USUARIO` pelo usuário do cPanel:
+   `0 6 * * * php /home/USUARIO/public_html/includes/instagram-cron.php >/dev/null 2>&1`
+   Sem o cron o site também atualiza, mas na primeira visita do dia.
+6. Para ver a situação ou forçar a atualização na hora, entre em `/admin/instagram.php` (mesmo usuário e senha de `/admin/leads.php`, campos `admin_user` e `admin_pass_hash`).
 
-Enquanto não houver token, o site mostra os embeds definidos em `ARS_INSTAGRAM_FALLBACK` (`public_html/includes/site.php`).
+Se o token parar de funcionar (senha do Instagram trocada, app removido), a Home continua mostrando as últimas publicações boas e o painel mostra o erro; tentativas novas ficam espaçadas em 1 hora para não deixar a página lenta.
 
 ## 5. Migração dos leads antigos
 

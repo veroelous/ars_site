@@ -4,28 +4,8 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/includes/bootstrap.php';
 
-header('X-Robots-Tag: noindex');
-header('Cache-Control: no-store');
-
-$config = ars_config();
-if ($config['admin_user'] === '' || $config['admin_pass_hash'] === '') {
-    http_response_code(404);
-    exit('Não encontrado.');
-}
-
-// Credenciais via HTTP Basic. Em alguns servidores o cabeçalho chega por HTTP_AUTHORIZATION.
-$user = $_SERVER['PHP_AUTH_USER'] ?? '';
-$pass = $_SERVER['PHP_AUTH_PW'] ?? '';
-$auth = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
-if ($user === '' && str_starts_with($auth, 'Basic ')) {
-    [$user, $pass] = array_pad(explode(':', (string) base64_decode(substr($auth, 6)), 2), 2, '');
-}
-if (!hash_equals((string) $config['admin_user'], (string) $user) || !password_verify((string) $pass, (string) $config['admin_pass_hash'])) {
-    usleep(500000);
-    header('WWW-Authenticate: Basic realm="Contatos ARS", charset="UTF-8"');
-    http_response_code(401);
-    exit('Autenticação necessária.');
-}
+require dirname(__DIR__) . '/includes/admin-auth.php';
+admin_require_auth('Contatos ARS');
 
 $file = ars_private_dir() . '/leads/leads.jsonl';
 $rows = is_file($file) ? file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) : [];

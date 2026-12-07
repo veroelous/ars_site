@@ -36,6 +36,9 @@ public_html/                 tudo que vai para o servidor
   includes/leads.php         validação, gravação de contatos, aviso por e-mail, token do catálogo
   api/*.php                  catalogo, catalogo-download, contato, revendedor
   admin/leads.php            exportação CSV (HTTP Basic, credenciais na config)
+  admin/instagram.php        situação do Instagram da Home, "atualizar agora" e links manuais
+  includes/instagram.php     últimas 3 publicações: API (diária, token renovado sozinho) → links do painel → lista fixa
+  includes/instagram-cron.php  rodado 1×/dia pelo Cron Jobs do cPanel (só linha de comando)
   private/                   catálogo PDF, config.php e leads (bloqueado pelo .htaccess)
   assets/css|js|img|fonts    style.css, main.js, imagens WebP, fonte Manrope local
 docs/                        PENDENCIAS.md, REVISAO-*.md (conferência pela ARS), referencia/

@@ -166,24 +166,16 @@ $igPosts = instagram_posts(3);
     </div>
 
     <div class="instagram__posts">
-      <?php if ($igPosts): foreach ($igPosts as $post): ?>
-        <a class="ig-card" href="<?= e($post['permalink']) ?>" target="_blank" rel="noreferrer">
-          <div class="ig-card__media">
-            <img src="<?= e($post['image']) ?>" alt="" loading="lazy" decoding="async">
-            <?php if ($post['video']): ?><span class="ig-card__badge">Reels</span><?php endif; ?>
-          </div>
-          <p class="ig-card__caption"><?= e(excerpt($post['caption']) ?: 'Ver publicação no Instagram') ?></p>
-          <span class="ig-card__more">Ver no Instagram <?= icon('arrow-up-right', 14) ?></span>
-        </a>
-      <?php endforeach; else: foreach (ARS_INSTAGRAM_FALLBACK as $post): ?>
+      <?php /* Últimas 3 publicações: Instagram API (atualizada todo dia) → links do painel → lista fixa. */ ?>
+      <?php foreach ($igPosts as $post): ?>
         <div class="ig-embed">
-          <iframe src="<?= e($post['permalink']) ?>embed/" title="Publicação do Instagram: <?= e($post['caption']) ?>" loading="lazy" allow="encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <iframe src="<?= e($post['permalink']) ?>embed/" title="Publicação do Instagram<?= $post['caption'] !== '' ? ': ' . e($post['caption']) : '' ?>" loading="lazy" allow="encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
           <a class="ig-embed__link" href="<?= e($post['permalink']) ?>" target="_blank" rel="noreferrer">
-            <span><?= e($post['caption']) ?></span>
+            <span><?= e($post['caption'] !== '' ? $post['caption'] : 'Ver publicação no Instagram') ?></span>
             <span class="ig-card__more">Ver no Instagram <?= icon('arrow-up-right', 14) ?></span>
           </a>
         </div>
-      <?php endforeach; endif; ?>
+      <?php endforeach; ?>
     </div>
   </div>
 </section>

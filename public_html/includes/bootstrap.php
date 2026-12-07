@@ -42,7 +42,7 @@ function ars_config(): array
         'admin_user'        => '',
         'admin_pass_hash'   => '',
         'instagram_token'   => '',
-        'instagram_ttl'     => 3600,
+        'instagram_ttl'     => 86400,
         'ga4_id'            => '',
     ];
     $file = ars_private_dir() . '/config.php';
